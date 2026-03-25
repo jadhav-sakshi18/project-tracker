@@ -1,73 +1,54 @@
-# React + TypeScript + Vite
+# Project Tracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A responsive project management application built with **React** and **TypeScript**. Track tasks using Kanban, List, and Timeline views, with live collaboration indicators and virtual scrolling for large datasets.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- **Kanban View** – Drag-and-drop tasks between columns (To Do, In Progress, Review, Done)
+- **List View** – Virtualized list of tasks with sorting by title, priority, and due date
+- **Timeline View** – Visualize task schedules across the month
+- **Filters** – Filter tasks by status, priority, assignee, and due dates
+- **Live Collaboration** – Simulated users working on tasks with avatars
+- **Responsive Design** – Works on desktop and tablet
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## Tech Stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Framework:** React + TypeScript  
+- **Styling:** Tailwind CSS  
+- **State Management:** Zustand  
+- **No UI libraries:** All buttons, dropdowns, badges, and modals are custom-built  
+- **No drag-and-drop libraries** – Drag-and-drop implemented manually  
+- **Virtual Scrolling** – Custom implementation for performance
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+State Management Decision
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Zustand was chosen for simplicity and performance. It allows centralized state management without boilerplate, making it easy to update tasks, filters, and simulate live collaboration. Zustand is also lightweight, which helps with fast re-renders and virtual scrolling.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Virtual Scrolling
+Both ListView and TimelineView use a custom virtual scroll technique.
+Only the visible portion of the list or timeline is rendered at any time.
+This reduces DOM nodes, keeping performance smooth even with 500+ tasks.
+Scroll calculations account for buffer rows above and below to prevent flickering.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Drag-and-Drop Approach
+Dragging is implemented with pointer events (pointerdown, pointermove, pointerup).
+A drag preview follows the cursor while the original task placeholder maintains layout.
+Layout shift is prevented by reserving the original space for the task during dragging.
+Dropping updates the task's status in the store, and filters are reapplied automatically.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Challenges & Refactoring
+
+Hardest UI problem: Implementing drag-and-drop with a live placeholder without causing layout shift.
+
+How it was solved: Using absolute positioning for the drag preview and reserving space in the column for the original task.
+
+Refactor: With more time, I would implement multi-column drag-and-drop with snapping and improve keyboard accessibility.
+
+
+
